@@ -22,8 +22,8 @@ jobs:
 
       - name: Install and Build
         run: |
-          npm install -g pnpm
-          pnpm i
+          npm install -g pnpm@9.15.9
+          pnpm install --frozen-lockfile
           pnpm run build
 
       - name: Setup online folder and copy build artifacts

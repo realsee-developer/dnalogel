@@ -14,13 +14,30 @@ jobs:
       versionCheck1: ${{ steps.check1.outputs.versionCheck1 }}
       versionCheck2: ${{ steps.check2.outputs.versionCheck2 }}
     steps:
-      - uses: actions/checkout@v3
-
-      - name: Get package Info
-        id: package
-        uses: EndBug/version-check@v2
+      - uses: actions/checkout@v4
         with:
-          file-name: ./plugins/package.json
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Compare plugin versions locally
+        id: package
+        run: |
+          # The examples checkout has no plugin manifest. Always build it.
+          if [[ ! -f plugins/package.json ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          version=$(jq -er '.version | strings | select(test("^[0-9A-Za-z.+-]+$"))' plugins/package.json)
+          previous=""
+          if git cat-file -e HEAD^1:plugins/package.json 2>/dev/null; then
+            previous=$(git show HEAD^1:plugins/package.json | jq -er .version)
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$version" == "$previous" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Check package version
         id: check1
@@ -37,8 +54,10 @@ jobs:
           echo "versionCheck2=false" >> $GITHUB_OUTPUT
 
       - name: Output
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
         run: |
-          echo "version: ${{ steps.package.outputs.version }}"
+          echo "version: $VERSION"
           echo "versionCheck1: ${{ steps.check1.outputs.versionCheck1 }}"
           echo "versionCheck2: ${{ steps.check2.outputs.versionCheck2 }}"
 
@@ -55,9 +74,9 @@ jobs:
     steps:
       - uses: actions/checkout@v3
 
-      - uses: pnpm/action-setup@v2
+      - uses: pnpm/action-setup@v4
         with:
-          version: 8
+          version: 9.15.9
 
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v3
@@ -66,7 +85,7 @@ jobs:
           cache: "pnpm"
 
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       - name: Build
         run: npm run build
