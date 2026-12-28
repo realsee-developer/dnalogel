@@ -6,7 +6,9 @@ on:
 jobs:
   # 检查版本号
   CheckVersion:
-    runs-on: ubuntu-latest
+    runs-on:
+      group: realsee-ci
+      labels: realsee-ci
     outputs:
       version: ${{ steps.package.outputs.version }}
       versionCheck1: ${{ steps.check1.outputs.versionCheck1 }}
@@ -42,7 +44,9 @@ jobs:
 
   # 构建
   Build:
-    runs-on: ubuntu-latest
+    runs-on:
+      group: realsee-ci
+      labels: realsee-ci
     needs: CheckVersion
     if: needs.CheckVersion.outputs.versionCheck1 != 'false' && needs.CheckVersion.outputs.versionCheck2 != 'false'
     strategy:

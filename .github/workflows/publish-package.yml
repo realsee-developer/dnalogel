@@ -14,7 +14,9 @@ env:
 jobs:
   validate:
     name: 验证版本
-    runs-on: ubuntu-latest
+    runs-on:
+      group: realsee-ci
+      labels: realsee-ci
     timeout-minutes: 10
     outputs:
       version: ${{ steps.package-info.outputs.current-version }}
@@ -95,7 +97,9 @@ jobs:
     name: 发布包
     needs: validate
     if: needs.validate.outputs.is_new_version == 'true'
-    runs-on: ubuntu-latest
+    runs-on:
+      group: realsee-ci
+      labels: realsee-ci
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -124,7 +128,9 @@ jobs:
   notify:
     name: 发送通知
     needs: [validate, publish]
-    runs-on: ubuntu-latest
+    runs-on:
+      group: realsee-ci
+      labels: realsee-ci
     if: always()
     timeout-minutes: 5
     steps:
